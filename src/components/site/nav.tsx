@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "./logo";
+import { dashboardEnabled } from "@/lib/flags";
 
 const links = [
   { href: "/#product", label: "Product" },
@@ -39,9 +40,11 @@ export function Nav() {
           ))}
         </div>
         <div className="hidden items-center gap-3 md:flex">
-          <Link href="/login" className="rounded-full px-4 py-2 text-sm text-mist transition-colors hover:text-white">
-            Log in
-          </Link>
+          {dashboardEnabled && (
+            <Link href="/login" className="rounded-full px-4 py-2 text-sm text-mist transition-colors hover:text-white">
+              Log in
+            </Link>
+          )}
           <Link
             href="/#join"
             className="rounded-full bg-white px-4 py-2 text-sm font-medium text-ink transition hover:bg-violet-100"
@@ -68,8 +71,8 @@ export function Nav() {
               {l.label}
             </Link>
           ))}
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <Link href="/login" className="rounded-full border border-line py-3 text-center text-sm text-white">Log in</Link>
+          <div className={`mt-3 grid gap-3 ${dashboardEnabled ? "grid-cols-2" : "grid-cols-1"}`}>
+            {dashboardEnabled && <Link href="/login" className="rounded-full border border-line py-3 text-center text-sm text-white">Log in</Link>}
             <Link href="/#join" className="rounded-full bg-white py-3 text-center text-sm font-medium text-ink">Get early access</Link>
           </div>
         </div>

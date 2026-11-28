@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./logo";
+import { dashboardEnabled } from "@/lib/flags";
 
 export function Footer() {
   return (
@@ -14,7 +15,7 @@ export function Footer() {
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
           <Link href="/terms" className="hover:text-white">Terms</Link>
           <Link href="/fair-housing" className="hover:text-white">Fair Housing</Link>
-          <Link href="/login" className="hover:text-white">Log in</Link>
+          {dashboardEnabled && <Link href="/login" className="hover:text-white">Log in</Link>}
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-5 pb-10 text-xs text-fog sm:px-8">

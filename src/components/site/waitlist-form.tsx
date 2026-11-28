@@ -9,9 +9,17 @@ const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_conten
 
 type Attr = Partial<Record<(typeof UTM)[number] | "ref" | "landing_path", string>>;
 
-function useAttribution(): Attr {
+function readAttribution(): Attr {
+  try {
+    return JSON.parse(localStorage.getItem(ATTR_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/** Persists first-touch UTMs and the latest referral code across page views. */
+function useCaptureAttribution() {
   const params = useSearchParams();
-  const [attr, setAttr] = useState<Attr>({});
   useEffect(() => {
     let stored: Attr = {};
     try {
@@ -30,9 +38,7 @@ function useAttribution(): Attr {
     try {
       localStorage.setItem(ATTR_KEY, JSON.stringify(merged));
     } catch {}
-    setAttr(merged);
   }, [params]);
-  return attr;
 }
 
 type Result = { referralUrl?: string; referrals?: number; existing?: boolean };
@@ -41,7 +47,7 @@ const field =
   "w-full rounded-2xl border border-line bg-white/[0.03] px-4 py-3.5 text-[15px] text-white placeholder:text-fog outline-none transition focus:border-violet-400/60 focus:bg-white/[0.05]";
 
 export function WaitlistForm() {
-  const attr = useAttribution();
+  useCaptureAttribution();
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -51,6 +57,7 @@ export function WaitlistForm() {
     e.preventDefault();
     setError(null);
     const f = new FormData(e.currentTarget);
+    const attr = readAttribution();
     setStatus("sending");
     try {
       const res = await fetch("/api/waitlist", {

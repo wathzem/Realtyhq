@@ -12,12 +12,15 @@ const holder: Holder = (g.__rhqdb ??= {});
 const migrationsFolder = path.join(process.cwd(), "drizzle");
 
 async function create(): Promise<DB> {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL ?? process.env.NETLIFY_DATABASE_URL;
   if (url) {
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const postgres = (await import("postgres")).default;
     const client = postgres(url, { prepare: false, max: 5 });
     return drizzle(client, { schema }) as unknown as DB;
+  }
+  if (process.env.NODE_ENV === "production" && !process.env.ALLOW_EMBEDDED_DB) {
+    throw new Error("DATABASE_URL is not set. Production needs a Postgres database.");
   }
   // Local development / tests: embedded Postgres (PGlite), migrated automatically.
   const { PGlite } = await import("@electric-sql/pglite");
