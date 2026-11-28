@@ -3,10 +3,10 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
-const url = process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL ?? process.env.NETLIFY_DATABASE_URL;
 if (!url) {
-  console.error("DATABASE_URL is not set");
-  process.exit(1);
+  console.log("No DATABASE_URL set, skipping migrations (local dev uses the embedded database).");
+  process.exit(0);
 }
 const client = postgres(url, { max: 1, prepare: false });
 await migrate(drizzle(client), { migrationsFolder: "./drizzle" });

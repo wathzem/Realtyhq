@@ -5,6 +5,7 @@ import "server-only";
 const buckets = new Map<string, { count: number; reset: number }>();
 
 export function rateLimit(key: string, limit: number, windowMs: number): boolean {
+  if (process.env.NODE_ENV !== "production" && process.env.DISABLE_RATE_LIMIT === "1") return true;
   const now = Date.now();
   const b = buckets.get(key);
   if (!b || b.reset < now) {
