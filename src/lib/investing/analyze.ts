@@ -407,3 +407,51 @@ export function parseListingText(text: string): ParsedFacts {
   for (const k of Object.keys(out) as (keyof ParsedFacts)[]) if (!Number.isFinite(out[k]!) || out[k]! <= 0) delete out[k];
   return out;
 }
+
+/* ---------- Buying a home to live in ---------- */
+
+export type HomeBuyerResult = {
+  downPayment: number;
+  closingCosts: number;
+  repairs: number;
+  cashToClose: number; // down payment + closing + repairs
+  loan: number;
+  principalAndInterest: number;
+  taxes: number;
+  insurance: number;
+  hoa: number;
+  pmi: number;
+  monthlyTotal: number;
+  valueAfterRepairs: number | null;
+  equityAfterRepairs: number | null; // value after repairs - (price + repairs)
+};
+
+/** Monthly cost and cash needed for someone buying a home to live in. */
+export function homeBuyerMath(i: DealInputs & { downPaymentPct?: number }, rehabTotal: number, arv: number | null): HomeBuyerResult {
+  const price = i.purchasePrice;
+  const downPct = n(i.downPaymentPct, 10);
+  const down = price * (downPct / 100);
+  const loan = price - down;
+  const pi = monthlyPayment(loan, n(i.mortgageRatePct, 7), n(i.mortgageYears, 30));
+  const taxes = n(i.annualTaxes, price * 0.012) / 12;
+  const insurance = n(i.annualInsurance, price * 0.006) / 12;
+  const hoa = n(i.monthlyHoa, 0);
+  // Private mortgage insurance usually applies under 20% down; ~0.5%/yr of the loan is a common middle estimate.
+  const pmi = downPct < 20 ? (loan * 0.005) / 12 : 0;
+  const closing = price * (n(i.buyClosingPct, 3) / 100);
+  return {
+    downPayment: round(down),
+    closingCosts: round(closing),
+    repairs: round(rehabTotal),
+    cashToClose: round(down + closing + rehabTotal),
+    loan: round(loan),
+    principalAndInterest: round(pi),
+    taxes: round(taxes),
+    insurance: round(insurance),
+    hoa: round(hoa),
+    pmi: round(pmi),
+    monthlyTotal: round(pi + taxes + insurance + hoa + pmi),
+    valueAfterRepairs: arv,
+    equityAfterRepairs: arv != null ? round(arv - price - rehabTotal) : null,
+  };
+}

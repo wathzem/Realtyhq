@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeDeal, estimateArv, estimateRehab, monthlyPayment, parseListingText } from "../src/lib/investing/analyze";
+import { analyzeDeal, estimateArv, homeBuyerMath, estimateRehab, monthlyPayment, parseListingText } from "../src/lib/investing/analyze";
 
 describe("estimateRehab", () => {
   it("uses condition × sqft × regional factor with a 10% contingency", () => {
@@ -99,5 +99,21 @@ describe("parseListingText", () => {
   it("handles k shorthand and leaves out what isn't there", () => {
     expect(parseListingText("Asking $215k, needs work")).toEqual({ price: 215000 });
     expect(parseListingText("Nice house")).toEqual({});
+  });
+});
+
+describe("homeBuyerMath", () => {
+  it("adds PMI under 20% down and totals the monthly payment", () => {
+    const r = homeBuyerMath({ purchasePrice: 200000, downPaymentPct: 10, annualTaxes: 2400, annualInsurance: 1200, mortgageRatePct: 7, mortgageYears: 30 }, 10000, 240000);
+    expect(r.downPayment).toBe(20000);
+    expect(r.closingCosts).toBe(6000);
+    expect(r.cashToClose).toBe(36000);
+    expect(r.pmi).toBe(75);
+    expect(r.principalAndInterest).toBe(Math.round(monthlyPayment(180000, 7, 30)));
+    expect(r.monthlyTotal).toBe(r.principalAndInterest + 200 + 100 + 75);
+    expect(r.equityAfterRepairs).toBe(30000);
+  });
+  it("drops PMI at 20% down", () => {
+    expect(homeBuyerMath({ purchasePrice: 200000, downPaymentPct: 20 }, 0, null).pmi).toBe(0);
   });
 });
