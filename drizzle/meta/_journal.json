@@ -8,6 +8,13 @@
       "when": 1795899328740,
       "tag": "0000_gray_genesis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795901613184,
+      "tag": "0001_deal_analyzer",
+      "breakpoints": true
     }
   ]
 }

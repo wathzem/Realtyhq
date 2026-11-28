@@ -293,3 +293,29 @@ export const usage = pgTable(
   },
   (t) => [uniqueIndex("usage_user_month_idx").on(t.userId, t.month)],
 );
+
+/* ---------- Investment deal analyzer ---------- */
+
+export const propertyAnalyses = pgTable(
+  "property_analyses",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    address: text("address").notNull(),
+    // Facts typed or pasted by the user, plus the assumptions behind each estimate.
+    inputs: jsonb("inputs").$type<Record<string, unknown>>().notNull(),
+    // Denormalized results for sorting the deal list. Recomputed on every save.
+    arv: integer("arv"),
+    maxOffer: integer("max_offer"),
+    flipProfit: integer("flip_profit"),
+    cashFlow: integer("cash_flow"),
+    grade: text("grade").notNull().default("incomplete"),
+    // AI photo review: suggested repair lines and what it saw. Always labelled as estimates.
+    aiReview: jsonb("ai_review").$type<{ lines: { label: string; low: number; high: number; note?: string }[]; observations: string[]; generatedBy: string; at: string } | null>(),
+    // Where outside data came from (e.g. "rentcast"), for audit.
+    dataSources: text("data_sources").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("property_analyses_user_idx").on(t.userId, t.updatedAt)],
+);

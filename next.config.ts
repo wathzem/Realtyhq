@@ -11,6 +11,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Room for up to 6 property photos (resized in the browser) in the repair review.
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   serverExternalPackages: ["@electric-sql/pglite"],
   turbopack: {
     rules: {
