@@ -116,6 +116,25 @@ details.more[open] summary { margin-bottom: 12px; }
 .example { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); border-radius: 12px; padding: 8px 12px; margin-bottom: 14px; }
 .example b { color: var(--warn); font-weight: 600; }
 
+/* Quick questions */
+.q { display: grid; gap: 4px; }
+.step { display: grid; gap: 8px; padding-block: 14px; border-top: 1px solid var(--line); }
+.step:first-of-type { border-top: 0; }
+.qlabel { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 17px; font-weight: 500; color: var(--fg); }
+.qlabel .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-size: 12px; flex: none; }
+.step .link { justify-self: start; }
+.chips.small { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+.chips.small .chip { text-align: center; justify-items: center; padding: 9px 8px; }
+.soon { margin: 6px 0 0; font-size: 12.5px; color: var(--faint); border-top: 1px dashed var(--line); padding-top: 12px; }
+.fine-tune { margin-top: 14px; }
+.fine-tune > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fine-tune > summary::-webkit-details-marker { display: none; }
+.fine-tune > summary::after { content: "+"; font-family: var(--mono); color: var(--accent); font-size: 18px; }
+.fine-tune[open] > summary::after { content: "−"; }
+.fine-tune > summary b { font-family: var(--display); font-size: 17px; font-weight: 600; margin-right: 6px; }
+.ft { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.ft h3 { font-size: 15px; margin-bottom: 6px; }
+
 /* Estimate sheet */
 .sheet { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 74px); }
 @media (max-width: 900px) { .sheet { position: static; } }
@@ -212,90 +231,97 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     <div>
       <div class="example" id="exampleBar"><b>Example numbers</b> Change anything, or <button class="link" id="clearBtn" type="button">start with a blank form</button></div>
 
-      <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>The house</h2><button class="link" type="button" id="newBtn">Start over</button></div>
-        <p class="sub">Asking price and size. You can paste a listing description to fill these in.</p>
-        <div class="grid">
-          <label class="f">Asking price or your offer<div class="in"><span class="pre">$</span><input id="price" inputmode="decimal" data-k="purchasePrice"></div></label>
-          <label class="f">Square feet<div class="in"><input id="sqft" inputmode="decimal" data-k="sqft"></div></label>
-          <label class="f">Beds<div class="in"><input id="beds" inputmode="decimal" data-k="beds"></div></label>
-          <label class="f">Baths<div class="in"><input id="baths" inputmode="decimal" data-k="baths"></div></label>
+      <div class="panel q">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>Answer 4 quick questions</h2><button class="link" type="button" id="newBtn">Start over</button></div>
+        <p class="sub">Rough answers are fine. You can fine-tune later.</p>
+
+        <div class="step">
+          <label class="qlabel" for="price"><span class="n">1</span>What's the price?</label>
+          <div class="in"><span class="pre">$</span><input id="price" inputmode="decimal" data-k="purchasePrice" placeholder="Asking price or your offer"></div>
         </div>
-        <details class="more" id="pasteBox">
-          <summary>Paste a listing description</summary>
-          <textarea id="paste" rows="4" placeholder="e.g. 3 bd, 2 ba ranch, 1,400 sq ft, built in 1962. Listed at $150,000. Needs a roof."></textarea>
+
+        <div class="step">
+          <span class="qlabel"><span class="n">2</span>How big is it?</span>
+          <div class="chips small" id="sizeBox" role="group" aria-label="Size"></div>
+          <button class="link" type="button" id="sqftToggle">I know the square feet</button>
+          <div class="in" id="sqftBox" hidden><input id="sqft" inputmode="decimal" data-k="sqft" placeholder="Square feet" class="has-suf" aria-label="Square feet"><span class="suf">ft²</span></div>
+        </div>
+
+        <div class="step">
+          <span class="qlabel"><span class="n">3</span>How much work does it need?</span>
+          <div class="chips" id="condBox" role="group" aria-label="How much work"></div>
+        </div>
+
+        <div class="step" data-show="flip live">
+          <label class="qlabel" for="arv"><span class="n">4</span>What do fixed-up homes like it sell for nearby?</label>
+          <div class="in"><span class="pre">$</span><input id="arv" inputmode="decimal" data-k="arv" placeholder="Value after repairs"></div>
+          <span class="hint">Not sure? On Zillow or Redfin, filter to <b>Sold</b> homes nearby with the same number of bedrooms and look at the updated ones.</span>
+        </div>
+
+        <div class="step" data-show="rent">
+          <label class="qlabel" for="rent"><span class="n">4</span>What would it rent for each month?</label>
+          <div class="in"><span class="pre">$</span><input id="rent" inputmode="decimal" data-k="monthlyRent" placeholder="Monthly rent"></div>
+          <span class="hint">Look up rentals nearby with the same number of bedrooms.</span>
+        </div>
+
+        <div class="step" data-show="live">
+          <span class="qlabel">How much will you put down?</span>
+          <div class="chips small" id="downBox" role="group" aria-label="Down payment"></div>
+        </div>
+
+        <p class="soon">Coming on the full site: type the address and HouseMath fills in the size, value and rent for you.</p>
+      </div>
+
+      <details class="panel fine-tune" id="fineTune">
+        <summary><span><b>Fine-tune</b> <span class="hint">Optional. Nearby sales, a repair list, loan and cost details.</span></span></summary>
+
+        <div class="ft">
+          <h3>Paste a listing</h3>
+          <textarea id="paste" rows="3" placeholder="e.g. 3 bd, 2 ba ranch, 1,400 sq ft, built in 1962. Listed at $150,000."></textarea>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
             <button class="btn ghost" type="button" id="pasteBtn">Fill in details</button>
             <span class="hint" id="pasteMsg" role="status">Only numbers written in the text are copied. Nothing is guessed.</span>
           </div>
-        </details>
-      </div>
-
-      <div class="panel">
-        <h2>Repairs</h2>
-        <p class="sub">How much work does it need? Pick the closest match, or list the repairs.</p>
-        <div class="seg" role="group" aria-label="Repair estimate type">
-          <button type="button" data-rep="condition" aria-pressed="true">Quick estimate</button>
-          <button type="button" data-rep="items" aria-pressed="false">List repairs</button>
         </div>
-        <div id="condBox" class="chips" role="group" aria-label="Condition"></div>
-        <div id="itemsBox" class="chips" hidden></div>
-        <details class="more">
-          <summary>Local prices and cushion</summary>
-          <div class="grid">
+
+        <div class="ft">
+          <h3>List the repairs instead</h3>
+          <p class="hint" style="margin:0 0 8px">Pick each repair and HouseMath adds up typical costs. This replaces your answer to question 3.</p>
+          <div id="itemsBox" class="chips"></div>
+          <div class="grid" style="margin-top:12px">
             <label class="f">Local cost level<div class="in"><input id="factor" inputmode="decimal" data-k="regionalFactor" class="has-suf"><span class="suf">×</span></div><span class="hint">1.0 is the US average. Try 1.2 in pricey cities, 0.9 in lower-cost areas.</span></label>
             <label class="f">Cushion for surprises<div class="in"><input id="cont" inputmode="decimal" data-k="contingencyPct" class="has-suf"><span class="suf">%</span></div></label>
           </div>
-        </details>
-      </div>
-
-      <div class="panel">
-        <h2>Value after repairs</h2>
-        <p class="sub">What it would sell for once fixed up. The best guide is the sale prices of similar, updated homes nearby. You can find those on any home search site.</p>
-        <div class="seg" role="group" aria-label="How to set the value">
-          <button type="button" data-arv="comps" aria-pressed="true">Use nearby sales</button>
-          <button type="button" data-arv="own" aria-pressed="false">I know the value</button>
         </div>
-        <div id="compsBox">
+
+        <div class="ft">
+          <h3>Use nearby sales for the value</h3>
+          <p class="hint" style="margin:0 0 8px">Add 3 or more recent sales of similar, updated homes. This replaces your answer to question 4.</p>
           <div class="comps" id="comps"></div>
           <button class="link" type="button" id="addComp">+ Add a sale</button>
         </div>
-        <div id="ownBox" hidden>
-          <label class="f">Value after repairs<div class="in"><span class="pre">$</span><input id="arv" inputmode="decimal" data-k="arv"></div></label>
-        </div>
-      </div>
 
-      <div class="panel" id="moneyPanel">
-        <h2 id="moneyTitle">Costs</h2>
-        <p class="sub" id="moneySub">Typical numbers are filled in. Change anything that's different for you.</p>
-        <div class="grid" id="rentFields">
-          <label class="f">Monthly rent<div class="in"><span class="pre">$</span><input id="rent" inputmode="decimal" data-k="monthlyRent"></div><span class="hint">Look at rents for similar homes nearby.</span></label>
-        </div>
-        <div class="grid" id="loanFields">
-          <label class="f">Down payment<div class="in"><input id="down" inputmode="decimal" data-k="downPaymentPct" class="has-suf"><span class="suf">%</span></div></label>
-          <label class="f">Interest rate<div class="in"><input id="rate" inputmode="decimal" data-k="mortgageRatePct" class="has-suf"><span class="suf">%</span></div></label>
-        </div>
-        <div class="grid" id="flipFields">
-          <label class="f">Months to fix and sell<div class="in"><input id="months" inputmode="decimal" data-k="holdMonths"></div></label>
-          <label class="f">Selling costs<div class="in"><input id="sell" inputmode="decimal" data-k="sellCostPct" class="has-suf"><span class="suf">%</span></div><span class="hint">Agent fees and closing</span></label>
-        </div>
-        <details class="more">
-          <summary>More options</summary>
+        <div class="ft">
+          <h3>Costs and loan</h3>
           <div class="grid">
+            <label class="f" data-show="rent live">Down payment<div class="in"><input id="down" inputmode="decimal" data-k="downPaymentPct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f" data-show="rent live">Interest rate<div class="in"><input id="rate" inputmode="decimal" data-k="mortgageRatePct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f" data-show="flip">Months to fix and sell<div class="in"><input id="months" inputmode="decimal" data-k="holdMonths"></div></label>
+            <label class="f" data-show="flip">Selling costs<div class="in"><input id="sell" inputmode="decimal" data-k="sellCostPct" class="has-suf"><span class="suf">%</span></div></label>
             <label class="f">Property taxes per year<div class="in"><span class="pre">$</span><input id="taxes" inputmode="decimal" data-k="annualTaxes" placeholder="Estimated"></div></label>
             <label class="f">Insurance per year<div class="in"><span class="pre">$</span><input id="ins" inputmode="decimal" data-k="annualInsurance" placeholder="Estimated"></div></label>
             <label class="f">HOA per month<div class="in"><span class="pre">$</span><input id="hoa" inputmode="decimal" data-k="monthlyHoa" placeholder="0"></div></label>
             <label class="f">Buying closing costs<div class="in"><input id="bclose" inputmode="decimal" data-k="buyClosingPct" class="has-suf"><span class="suf">%</span></div></label>
-            <label class="f" data-only="flip">Max offer rule<div class="in"><input id="rule" inputmode="decimal" data-k="maxOfferRulePct" class="has-suf"><span class="suf">%</span></div><span class="hint">70% is the classic flipper rule</span></label>
+            <label class="f" data-show="flip">Max offer rule<div class="in"><input id="rule" inputmode="decimal" data-k="maxOfferRulePct" class="has-suf"><span class="suf">%</span></div><span class="hint">70% is the classic flipper rule</span></label>
           </div>
-          <label class="f" data-only="flip" style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--fg)"><input type="checkbox" id="financed"> Using a short-term loan (hard money)</label>
+          <label class="f" data-show="flip" style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--fg)"><input type="checkbox" id="financed"> Using a short-term loan (hard money)</label>
           <div class="grid" id="hmFields" hidden style="margin-top:10px">
             <label class="f">Loan covers (of price)<div class="in"><input id="ltc" inputmode="decimal" data-k="loanToCostPct" class="has-suf"><span class="suf">%</span></div></label>
             <label class="f">Loan interest<div class="in"><input id="hmr" inputmode="decimal" data-k="interestRatePct" class="has-suf"><span class="suf">%</span></div></label>
             <label class="f">Points<div class="in"><input id="pts" inputmode="decimal" data-k="pointsPct" class="has-suf"><span class="suf">%</span></div></label>
           </div>
-        </details>
-      </div>
+        </div>
+      </details>
     </div>
 
     <aside class="sheet" aria-live="polite">
@@ -371,13 +397,18 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 
   const DEFAULTS = { regionalFactor: 1, contingencyPct: 10, buyClosingPct: 2, sellCostPct: 8, holdMonths: 6, monthlyUtilities: 250, loanToCostPct: 90, financeRehab: true, interestRatePct: 12, pointsPct: 2, vacancyPct: 8, managementPct: 10, maintenancePct: 5, capexPct: 5, mortgageRatePct: 7, mortgageYears: 30, maxOfferRulePct: 70 };
   const DOWN = { flip: 25, rent: 25, live: 10 };
-  const EXAMPLE = { purchasePrice: 150000, sqft: 1400, beds: 3, baths: 2, condition: "moderate", comps: [{ address: "", price: 300000, sqft: 1500, status: "sold" }, { address: "", price: 330000, sqft: 1500, status: "sold" }, { address: "", price: 270000, sqft: 1500, status: "sold" }], monthlyRent: 1900 };
+  const EXAMPLE = { purchasePrice: 150000, sqft: 1400, beds: 3, condition: "moderate", arv: 280000, comps: [], monthlyRent: 1900 };
 
-  let mode = "flip", repMode = "condition", arvMode = "comps", isExample = true, openId = null;
+  let mode = "flip", isExample = true, openId = null, sqftKnown = false;
   let s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN.flip, repairItems: [], customRepairs: [] }, JSON.parse(JSON.stringify(EXAMPLE)));
 
   /* ---------- Build static bits ---------- */
-  $("#condBox").innerHTML = D.CONDITIONS.map((c) => `<button type="button" class="chip" data-cond="${c.id}" aria-pressed="false"><b>${c.label}</b><span>${c.hint}</span><span class="num">$${c.perSqft[0]}–${c.perSqft[1]} per sq ft</span></button>`).join("");
+  const SIZES = [{ beds: 2, sqft: 1000, label: "2 bedrooms" }, { beds: 3, sqft: 1400, label: "3 bedrooms" }, { beds: 4, sqft: 1900, label: "4 bedrooms" }, { beds: 5, sqft: 2500, label: "5 or more" }];
+  $("#sizeBox").innerHTML = SIZES.map((z) => `<button type="button" class="chip" data-size="${z.beds}" aria-pressed="false"><b>${z.label}</b><span class="num">about ${z.sqft.toLocaleString()} ft²</span></button>`).join("");
+  const WORK = { turnkey: ["Almost none", "Ready to move in"], cosmetic: ["A little", "Paint, floors, fixtures"], moderate: ["Some", "Kitchen and bathrooms too"], heavy: ["A lot", "Roof, heating, plumbing or wiring"], gut: ["Everything", "Down to the studs"] };
+  $("#condBox").innerHTML = D.CONDITIONS.map((c) => `<button type="button" class="chip" data-cond="${c.id}" aria-pressed="false"><b>${WORK[c.id][0]}</b><span>${WORK[c.id][1]}</span></button>`).join("");
+  const DOWNS = [[3.5, "3.5%", "FHA loan"], [5, "5%", ""], [10, "10%", ""], [20, "20%", "No PMI"]];
+  $("#downBox").innerHTML = DOWNS.map(([v, l, h]) => `<button type="button" class="chip" data-down="${v}" aria-pressed="false"><b>${l}</b>${h ? `<span>${h}</span>` : ""}</button>`).join("");
   $("#itemsBox").innerHTML = D.REPAIR_ITEMS.map((r) => `<button type="button" class="chip" data-item="${r.id}" aria-pressed="false"><b>${r.label}</b><span class="num">${r.unit === "sqft" ? `$${r.low}–${r.high} per sq ft` : `${money(r.low)}–${money(r.high)}`}</span></button>`).join("");
 
   const GOOD_FOR = { hud: ["Homebuyers", "Investors after 30 days"], homepath: ["Homebuyers", "Investors after 30 days"], homesteps: ["Homebuyers", "Investors later"], usda: ["Homebuyers", "Rural"], va: ["Anyone"], gsa: ["Anyone", "Auction"], tax_sale: ["Investors", "Auction"], auction: ["Investors", "Cash buyers"] };
@@ -421,8 +452,10 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     s.repairItems = has ? s.repairItems.filter((r) => r.id !== id) : s.repairItems.concat({ id, qty: 1 });
     leaveExample(); update();
   });
-  $$("[data-rep]").forEach((b) => b.addEventListener("click", () => { repMode = b.dataset.rep; update(); }));
-  $$("[data-arv]").forEach((b) => b.addEventListener("click", () => { arvMode = b.dataset.arv; update(); }));
+  $("#sizeBox").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; const z = SIZES.find((x) => x.beds === +b.dataset.size); s.beds = z.beds; if (!sqftKnown) s.sqft = z.sqft; leaveExample(); fillInputs(); update(); });
+  $("#sqftToggle").addEventListener("click", () => { sqftKnown = true; $("#sqftBox").hidden = false; $("#sqftToggle").hidden = true; $("#sqft").focus(); });
+  $("#sqft").addEventListener("input", () => { sqftKnown = true; });
+  $("#downBox").addEventListener("click", (e) => { const b = e.target.closest("[data-down]"); if (!b) return; s.downPaymentPct = +b.dataset.down; fillInputs(); update(); });
   $$(".mode").forEach((b) => b.addEventListener("click", () => {
     const prev = mode; mode = b.dataset.mode;
     if (s.downPaymentPct === DOWN[prev]) s.downPaymentPct = DOWN[mode];
@@ -443,7 +476,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 
   function leaveExample() { if (isExample) { isExample = false; $("#exampleBar").hidden = true; } }
   function clearForm(focus = true) {
-    s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [{ address: "", price: 0, sqft: null, status: "sold" }], condition: null });
+    s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [], condition: null, beds: null, sqft: null, arv: null });
+    sqftKnown = false;
     openId = null; $("#dealName").value = "";
     leaveExample(); fillInputs(); update();
     if (focus) $("#price").focus();
@@ -454,8 +488,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   /* ---------- Compute + render ---------- */
   function inputs() {
     const i = Object.assign({}, s);
-    if (repMode === "condition") { i.repairItems = []; i.customRepairs = []; } else { i.condition = null; }
-    if (arvMode === "own") i.comps = []; else i.arv = null;
+    if ((s.repairItems || []).length) i.condition = null;
+    i.comps = (s.comps || []).filter((c) => c.price > 0);
+    if (i.comps.length) i.arv = null;
     if (mode !== "rent") i.monthlyRent = null;
     if (mode !== "flip") i.financed = false;
     return i;
@@ -465,16 +500,13 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     const i = inputs();
     const a = D.analyzeDeal(i);
     $$(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-    $$("[data-rep]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rep === repMode)));
-    $$("[data-arv]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.arv === arvMode)));
+    $$("[data-size]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.size === s.beds)));
+    $$("[data-down]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.down === s.downPaymentPct)));
     $$("[data-cond]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cond === s.condition)));
     $$("[data-item]").forEach((b) => b.setAttribute("aria-pressed", String(s.repairItems.some((r) => r.id === b.dataset.item))));
-    $("#condBox").hidden = repMode !== "condition"; $("#itemsBox").hidden = repMode !== "items";
-    $("#compsBox").hidden = arvMode !== "comps"; $("#ownBox").hidden = arvMode !== "own";
-    $("#rentFields").hidden = mode !== "rent"; $("#loanFields").hidden = mode === "flip"; $("#flipFields").hidden = mode !== "flip";
-    $$("[data-only=flip]").forEach((el) => { el.hidden = mode !== "flip"; });
+    $$("[data-show]").forEach((el) => { el.hidden = !el.dataset.show.split(" ").includes(mode); });
+    $("#sqftBox").hidden = !sqftKnown; $("#sqftToggle").hidden = sqftKnown;
     $("#hmFields").hidden = !(mode === "flip" && s.financed);
-    $("#moneyTitle").textContent = mode === "flip" ? "Flip costs" : mode === "rent" ? "Rent and loan" : "Your loan";
 
     if (mode === "live") renderLive(i, a); else if (mode === "rent") renderRent(i, a); else renderFlip(i, a);
 
@@ -492,7 +524,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     verdict(a.verdict.grade, a.verdict.label, a.verdict.reasons);
     $("#big").innerHTML =
       stat(`Most you should offer`, money(a.maxOffer), `${a.maxOfferRulePct}% rule`, "", "max-offer") +
-      stat("Value after repairs", money(a.arv.value), a.arv.range && arvMode === "comps" ? range(a.arv.range) : "", "", "arv") +
+      stat("Value after repairs", money(a.arv.value), a.arv.range && a.arv.compsUsed ? range(a.arv.range) : "", "", "arv") +
       stat("Repair cost", money(a.rehab.total.mid), range(a.rehab.total), "", "rehab") +
       stat("Your profit", money(a.flip && a.flip.profit), a.flipWorstCase ? `Worst case ${money(a.flipWorstCase.profit)}` : "", a.flip ? (a.flip.profit >= 0 ? "pos" : "neg") : "", "profit");
     $("#formula").innerHTML = a.arv.value != null
@@ -568,7 +600,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     const name = $("#dealName").value.trim() || (s.purchasePrice ? `House at ${money(s.purchasePrice)}` : "Untitled house");
     const deals = store.get(KEY, []);
     const sm = summary();
-    const rec = { id: openId || String(Date.now()), name: name.slice(0, 120), mode, repMode, arvMode, state: JSON.parse(JSON.stringify(s)), grade: sm.grade, stats: sm.stats, at: Date.now() };
+    const rec = { id: openId || String(Date.now()), name: name.slice(0, 120), mode, sqftKnown, state: JSON.parse(JSON.stringify(s)), grade: sm.grade, stats: sm.stats, at: Date.now() };
     const idx = deals.findIndex((d) => d.id === rec.id);
     if (idx >= 0) deals[idx] = rec; else deals.push(rec);
     const ok = store.set(KEY, deals);
@@ -584,7 +616,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   $("#deals").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.open) openDeal(e.target.dataset.open); });
   function openDeal(id) {
     const d = store.get(KEY, []).find((x) => x.id === id); if (!d) return;
-    s = Object.assign({}, DEFAULTS, d.state); mode = d.mode; repMode = d.repMode; arvMode = d.arvMode; openId = d.id;
+    s = Object.assign({}, DEFAULTS, d.state); mode = d.mode; sqftKnown = !!d.sqftKnown; openId = d.id;
     $("#dealName").value = d.name; $("#saveMsg").textContent = "Editing a saved deal. Tap Save to update it.";
     leaveExample(); fillInputs(); update();
     document.getElementById("calculator").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
