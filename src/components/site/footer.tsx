@@ -14,6 +14,7 @@ export function Footer() {
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
           <Link href="/terms" className="hover:text-white">Terms</Link>
           <Link href="/fair-housing" className="hover:text-white">Fair Housing</Link>
+          <Link href="/get-licensed" className="hover:text-white">Get licensed</Link>
           <Link href="/login" className="hover:text-white">Log in</Link>
         </div>
       </div>

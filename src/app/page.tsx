@@ -223,6 +223,19 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Get licensed */}
+        <section className="px-5 pt-4 pb-12 sm:px-8">
+          <Reveal className="mx-auto flex max-w-3xl flex-col items-center justify-between gap-5 rounded-[28px] border border-line bg-panel px-7 py-6 text-center sm:flex-row sm:text-left">
+            <div>
+              <p className="font-medium text-white">Don&apos;t have your real estate license yet?</p>
+              <p className="mt-1 text-sm text-mist">See the steps and the online schools we recommend.</p>
+            </div>
+            <Link href="/get-licensed" className="shrink-0 rounded-full border border-line px-5 py-2.5 text-sm text-white transition hover:bg-white/5">
+              Get licensed
+            </Link>
+          </Reveal>
+        </section>
+
         {/* Join */}
         <section id="join" className="scroll-mt-20 px-5 pb-28 pt-12 sm:px-8">
           <Reveal className="relative mx-auto max-w-3xl overflow-hidden rounded-[32px] border border-violet-400/20 bg-panel p-8 sm:p-14">
